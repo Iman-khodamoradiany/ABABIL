@@ -37,7 +37,6 @@ function makeReadable(text: string) {
     return withSpaces.charAt(0).toUpperCase() + withSpaces.slice(1)
 }
 
-// 2026-12-19T07:45:19.386+00:00  ->  2026-12-19 07:45
 function makeDate(date: string) {
     if (!date) return ""
     return date.slice(0, 16).replace("T", " ")

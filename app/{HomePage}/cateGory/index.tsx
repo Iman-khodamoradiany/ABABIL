@@ -33,7 +33,7 @@ export default function Category({ data = [], typeOptions = [], priorityOptions 
     }
 
     const handleCreate = (form: any) => {
-        console.log(form) // اینجا خودت به API وصلش کن
+        console.log(form) 
         setIsModalOpen(false)
     }
 
