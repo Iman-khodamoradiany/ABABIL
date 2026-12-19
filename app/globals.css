@@ -1,2 +1,27 @@
 @import "tailwindcss";
 
+.tabs-scroll {
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+/* کروم، اج، سافاری */
+.tabs-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+.tabs-scroll::-webkit-scrollbar-track {
+    background: #dbeafe;
+    border-radius: 9999px;
+}
+.tabs-scroll::-webkit-scrollbar-thumb {
+    background: #2563eb;
+    border-radius: 9999px;
+}
+
+/* فایرفاکس */
+@-moz-document url-prefix() {
+    .tabs-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #2563eb #dbeafe;
+    }
+}

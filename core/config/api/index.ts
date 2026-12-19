@@ -1,11 +1,10 @@
 
 "use client";
 
-import { getCookie, setCookie } from "@/lib/cookie";
 import axios, { InternalAxiosRequestConfig } from "axios";
 
 // ===== تنظیمات محیط =====
-export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+export const BASE_URL = "https://ababilb2b.ir/";
 
 const isProduction = process.env.NODE_ENV === "production";
 const API_TIMEOUT = 30 * 1000;
@@ -88,8 +87,6 @@ const isPublicRoute = (url?: string) =>
 
 // ===== پاک کردن توکن‌ها =====
 export const clearTokens = () => {
-    setCookie(TOKEN_KEY, "", -1);
-    setCookie(REFRESH_TOKEN_KEY, "", -1);
 
     if (typeof window !== "undefined") {
         localStorage.removeItem(TOKEN_KEY);
@@ -102,8 +99,6 @@ export const saveTokens = (
     accessToken: string,
     refreshToken: string
 ) => {
-    setCookie(TOKEN_KEY, accessToken, 30);
-    setCookie(REFRESH_TOKEN_KEY, refreshToken, 60);
 
     // پاک کردن توکن‌های قدیمی localStorage
     if (typeof window !== "undefined") {
@@ -122,22 +117,7 @@ const redirectToLogin = () => {
 // ===== اینترسپتور درخواست =====
 api.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        // فقط Access Token خوانده می‌شود
-        const token = getCookie(TOKEN_KEY);
 
-        // جلوگیری از ارسال توکن در درخواست‌های عمومی
-        if (!isPublicRoute(config.url) && token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        } else {
-            delete config.headers.Authorization;
-        }
-
-        logger.log(
-            `API Request: ${config.method?.toUpperCase()} ${config.url}`,
-            {
-                hasToken: !!token,
-            }
-        );
 
         return config;
     },
