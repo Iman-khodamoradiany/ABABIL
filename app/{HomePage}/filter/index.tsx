@@ -3,31 +3,32 @@
 import { Calendar, ChevronDown, RotateCw, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Dropdown from "@/app/components/ui/Dropdown";
+import { useUrlParams } from "@/core/hooks/useUrlParams";
 
-const priorityOptions = [
-    { value: "all", label: "All" },
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
-]
+type Option = { value: string; label: string }
 
-const typeOptions = [
-    { value: "all", label: "All" },
-    { value: "type1", label: "Type 1" },
-    { value: "type2", label: "Type 2" },
-]
+type Props = {
+    priorityOptions?: Option[]
+    typeOptions?: Option[]
+    dateRange?: { from: string; to: string }
+}
 
-export default function Filter() {
+export default function Filter({ priorityOptions = [], typeOptions = [], dateRange }: Props) {
+    const { get, set, reset } = useUrlParams()
+
     const [isOpen, setIsOpen] = useState(true)
     const [fullyOpen, setFullyOpen] = useState(true)
-    const [fromDate, setFromDate] = useState("")
-    const [toDate, setToDate] = useState("")
-    const [reference, setReference] = useState("")
-    const [priority, setPriority] = useState("all")
-    const [type, setType] = useState("all")
+    const [fromDate, setFromDate] = useState(get("from"))
+    const [toDate, setToDate] = useState(get("to"))
+    const [reference, setReference] = useState(get("search"))
+    const [priority, setPriority] = useState(get("priority") || "all")
+    const [type, setType] = useState(get("type") || "all")
 
     const fromRef = useRef<HTMLInputElement>(null)
     const toRef = useRef<HTMLInputElement>(null)
+
+    const allPriorityOptions = [{ value: "all", label: "All" }, ...priorityOptions]
+    const allTypeOptions = [{ value: "all", label: "All" }, ...typeOptions]
 
     useEffect(() => {
         if (isOpen) {
@@ -39,7 +40,13 @@ export default function Filter() {
     }, [isOpen])
 
     const handleSearch = () => {
-        console.log({ fromDate, toDate, reference, priority, type })
+        set({
+            from: fromDate,
+            to: toDate,
+            search: reference,
+            priority: priority === "all" ? "" : priority,
+            type: type === "all" ? "" : type,
+        })
     }
 
     const handleReset = () => {
@@ -48,6 +55,7 @@ export default function Filter() {
         setReference("")
         setPriority("all")
         setType("all")
+        reset()
     }
 
     const fieldBox = "flex items-center gap-2 w-full h-10 px-3 rounded-lg border border-gray-300 bg-white text-sm text-gray-700 focus-within:border-blue-500"
@@ -55,7 +63,7 @@ export default function Filter() {
     const dateInput = "w-full min-w-0 outline-none bg-transparent cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
 
     return (
-        <div className="w-full mt-5 bg-white shadow-2xl p-0.5 rounded-xl">
+        <div className="w-full mt-5 bg-white shadow-lg p-0.5 rounded-xl">
             <div
                 onClick={() => setIsOpen(!isOpen)}
                 className="w-full flex justify-between items-center bg-blue-50 p-2 rounded-lg cursor-pointer select-none"
@@ -86,6 +94,8 @@ export default function Filter() {
                                     ref={fromRef}
                                     type="date"
                                     value={fromDate}
+                                    min={dateRange?.from}
+                                    max={dateRange?.to}
                                     onChange={(e) => setFromDate(e.target.value)}
                                     onClick={() => fromRef.current?.showPicker()}
                                     className={dateInput}
@@ -95,6 +105,8 @@ export default function Filter() {
                                     ref={toRef}
                                     type="date"
                                     value={toDate}
+                                    min={dateRange?.from}
+                                    max={dateRange?.to}
                                     onChange={(e) => setToDate(e.target.value)}
                                     onClick={() => toRef.current?.showPicker()}
                                     className={dateInput}
@@ -110,6 +122,7 @@ export default function Filter() {
                                     type="text"
                                     value={reference}
                                     onChange={(e) => setReference(e.target.value)}
+                                    onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                                     placeholder="Enter Reference / PO"
                                     className="w-full outline-none bg-transparent"
                                 />
@@ -118,15 +131,16 @@ export default function Filter() {
 
                         <div>
                             <label className={labelCls}>Priority</label>
-                            <Dropdown value={priority} onChange={setPriority} options={priorityOptions} />
+                            <Dropdown value={priority} onChange={setPriority} options={allPriorityOptions} />
                         </div>
 
                         <div>
                             <label className={labelCls}>Type</label>
-                            <Dropdown value={type} onChange={setType} options={typeOptions} />
+                            <Dropdown value={type} onChange={setType} options={allTypeOptions} />
                         </div>
 
                         <button
+                            type="button"
                             onClick={handleSearch}
                             className="h-10 flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
                         >
@@ -134,6 +148,7 @@ export default function Filter() {
                             Search
                         </button>
                         <button
+                            type="button"
                             onClick={handleReset}
                             className="h-10 flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-semibold transition-colors"
                         >
